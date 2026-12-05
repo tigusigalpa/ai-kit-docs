@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Updated the CLI contract to AI-KIT 1.10.1 (tag `v1.10.1`, commit `535af0c`) and the image `tigusigalpa/ai-kit:1.10.1`. The activation note explains the new `failed` verdict and that Kimi is checked through AGENTS.md; the release note leads with 1.10.1. No installer options or installed files changed: the configurator is unchanged and the regenerated footprint differs only in its version.
 - Updated the CLI contract to AI-KIT 1.10.0 (tag `v1.10.0`, commit `9b3b2de`) and the published Docker image `tigusigalpa/ai-kit:1.10.0`. The release adds no installer options, so the configurator itself is unchanged.
 - More commands: an `aikit activation` builder (`--client`, `--run`) explaining the `ai-kit status` canary, the read-only default and what `--run` sends with the user's own client accounts. Docker blocks `--run` because the image has no AI clients.
 - Release note, upgrade feature card (line-ending-only changes count as unchanged) and two FAQ entries (checking activation with the canary, continuing a session with `ai-kit-handoff`), in English and Russian.

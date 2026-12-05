@@ -1,12 +1,12 @@
 // Pinned AI-KIT release that every generated command, flag and file list is checked against.
 // The Docker Hub image can lag behind the release: imageVersion is the latest published image tag.
-const IMAGE_VERSION: string = '1.10.0';
+const IMAGE_VERSION: string = '1.10.1';
 
 export const UPSTREAM = {
-  version: '1.10.0',
-  released: '2026-12-04',
-  tag: 'v1.10.0',
-  commit: '9b3b2de85848d896b0b49c2fcba2bc522d088971',
+  version: '1.10.1',
+  released: '2026-12-05',
+  tag: 'v1.10.1',
+  commit: '535af0cb4b0d65fefcd5f3338f5e45f3a749a141',
   repository: 'https://github.com/tigusigalpa/ai-kit',
   package: 'ai-kit-python',
   pypi: 'https://pypi.org/project/ai-kit-python/',
