@@ -6,9 +6,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve as resolvePath } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { MAIN_FLAGS, MODULE_FLAGS } from '../src/components/Reference';
-import { AGENTS, DOCKER_CLEANUP, EXTRAS, PRESET_INFO, PRESETS, settingsKey, type Agent, type Extra } from '../src/data/catalog';
+import { ACTIVATION_PROMPT, ACTIVATION_REPLY, AGENTS, DOCKER_CLEANUP, HEADLESS_CLIENTS, EXTRAS, PRESET_INFO, PRESETS, settingsKey, type Agent, type Extra } from '../src/data/catalog';
 import { UPSTREAM } from '../src/data/upstream';
-import { flagsCommand, installOptions, mcpReport, routeModelArgs, taskCommand } from '../src/domain/command';
+import { activationCommand, flagsCommand, installOptions, mcpReport, routeModelArgs, taskCommand } from '../src/domain/command';
 import { freshDefaults, resolve, settingsPreview, updateDefaults, type Config } from '../src/domain/config';
 import { footprint } from '../src/domain/footprint';
 
@@ -226,6 +226,24 @@ describe.skipIf(!available)(`AI-KIT ${UPSTREAM.version} installer`, () => {
     const written = aikit(...words(flagsCommand('aikit', 'posix', 'installer-flags.json'), 1), file);
     expect(written.status).toBe(0);
     expect(readFileSync(file, 'utf8')).toBe(committed);
+  });
+
+  it('aikit activation reports the canary and the documented headless clients', () => {
+    const registry = JSON.parse(readFileSync(join(upstream, 'integrations', 'agents.json'), 'utf8')) as { agents: Record<string, { headless?: unknown }> };
+    expect(Object.keys(registry.agents).filter(name => registry.agents[name].headless).sort()).toEqual([...HEADLESS_CLIENTS].sort());
+    const { status, target } = run({ ...freshDefaults(), preset: '', agents: ['codex', 'claude', 'gemini', 'cursor'] }, true);
+    expect(status).toBe(0);
+    expect(readFileSync(join(target, 'AGENTS.md'), 'utf8')).toContain(`\`${ACTIVATION_PROMPT}\`, reply only \`${ACTIVATION_REPLY}\``);
+    const result = aikit(...words(activationCommand('aikit', 'posix', '.', '', false), 1), target, '--json');
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
+    const report = JSON.parse(result.stdout) as { prompt: string; reply: string; clients: { client: string; canary: string; headless: unknown }[] };
+    expect([report.prompt, report.reply]).toEqual([ACTIVATION_PROMPT, ACTIVATION_REPLY]);
+    expect(Object.fromEntries(report.clients.map(item => [item.client, [item.canary, Boolean(item.headless)]]))).toEqual({
+      claude: ['ready', true], codex: ['ready', true], cursor: ['ready', false], gemini: ['ready', true] });
+    // Without --run nothing is started; a single client narrows the report.
+    const one = JSON.parse(aikit(...words(activationCommand('aikit', 'posix', '.', 'cursor', false), 3), target, '--client', 'cursor', '--json').stdout);
+    expect(one.clients.map((item: { client: string }) => item.client)).toEqual(['cursor']);
   });
 
   it('aikit mcp report lists project MCP servers without printing secret values', () => {

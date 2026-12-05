@@ -1,12 +1,12 @@
 // Pinned AI-KIT release that every generated command, flag and file list is checked against.
 // The Docker Hub image can lag behind the release: imageVersion is the latest published image tag.
-const IMAGE_VERSION: string = '1.9.0';
+const IMAGE_VERSION: string = '1.10.0';
 
 export const UPSTREAM = {
-  version: '1.9.0',
-  released: '2026-11-14',
-  tag: 'v1.9.0',
-  commit: '4aed8daab9e99100ffdda43a5fd4144070602c7e',
+  version: '1.10.0',
+  released: '2026-12-04',
+  tag: 'v1.10.0',
+  commit: '9b3b2de85848d896b0b49c2fcba2bc522d088971',
   repository: 'https://github.com/tigusigalpa/ai-kit',
   package: 'ai-kit-python',
   pypi: 'https://pypi.org/project/ai-kit-python/',
@@ -46,6 +46,8 @@ export const TASK_WORKFLOW = '1.7.0';
 export const MODEL_CONTROLS = '1.8.0';
 /** Release that added model exceptions, `--protect-model` and `route --current-model/--preserve-model`. */
 export const MODEL_EXCEPTIONS = '1.9.0';
+/** Release that added the `ai-kit status` canary and `aikit activation`. */
+export const ACTIVATION_COMMAND = '1.10.0';
 /** Release that introduced each installer option (or `--agent` value) an older image would reject. */
 export const OPTION_SINCE: Readonly<Record<string, string>> = {
   '--docker-cleanup': CLEANUP_AND_FIX_PREVIEW,

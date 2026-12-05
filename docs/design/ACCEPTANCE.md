@@ -88,7 +88,24 @@ Required states added by this update:
 | Browser console | No errors |
 | Automated: `npm run check` | ESLint clean; 107 Vitest tests, including 26 previews and 12 applies through the real AI-KIT 1.9.0 release commit (model controls and task workflow), saved exceptions appended, replaced and cleared on update, and the generated `task` and `route --preserve-model` commands run through the CLI; production build succeeds |
 
+## Evidence — 2026-12-05, AI-KIT 1.10.0 update
+
+Required states added by this update:
+
+- More commands: `activation` after `doctor`, with a `--client` select (installed clients or any registry client) and a `--run` checkbox; the note explains the `ai-kit status` canary, the read-only default, what `--run` sends with the user's client accounts, exit codes, and that a client without a documented headless command is asked by hand.
+- Docker with `--run` is blocked, because the image contains no AI clients; an image older than 1.10.0 blocks the tool.
+- Release note led by 1.10.0, upgrade card (line-ending-only changes count as unchanged), FAQ entries on activation and `ai-kit-handoff`.
+
+| Check | Result |
+| --- | --- |
+| More commands, `activation` (local dev server, Russian UI, 1440×900) | `aikit activation .`; `--client cursor --run` gives `aikit activation . --client cursor --run` with the canary note and the manual-client line; link to `ADAPTERS.md` at `v1.10.0` |
+| Docker runner with `--run` | Command replaced by the explanation that the image has no AI clients |
+| 375×812 phone | No element overflows the viewport |
+| Browser console | No errors |
+| Automated: `npm run check` | ESLint clean; 109 Vitest tests, including the generated `activation` command run through the real AI-KIT 1.10.0 release commit (canary in the installed AGENTS.md, headless clients matching `integrations/agents.json`, `--client` narrowing the report); production build succeeds |
+
 ## Not verified
 
+- A live `aikit activation --run` against real clients; the site only builds the command.
 - Screen-reader walkthrough and a full keyboard-only pass.
 - Safari and Firefox rendering; checks used a Chromium-based browser.

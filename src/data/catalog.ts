@@ -1,4 +1,4 @@
-// Installer vocabulary of AI-KIT 1.9.0 (scripts/install.py, integrations/agents.json and integrations/installer-flags.json).
+// Installer vocabulary of AI-KIT 1.10.0 (scripts/install.py, integrations/agents.json and integrations/installer-flags.json).
 export type Text = readonly [english: string, russian: string];
 
 export const AGENTS = ['codex', 'claude', 'cursor', 'copilot', 'gemini', 'devin', 'cline', 'roo', 'aider', 'kimi', 'manus', 'windsurf'] as const;
@@ -7,6 +7,11 @@ export type Agent = typeof AGENTS[number];
 export const LEGACY_AGENTS: readonly Agent[] = ['windsurf'];
 /** The 11 current clients, without legacy adapters. */
 export const CURRENT_AGENTS = AGENTS.filter(agent => !LEGACY_AGENTS.includes(agent));
+/** Clients with a documented headless command in integrations/agents.json; `aikit activation --run` can ask only these. */
+export const HEADLESS_CLIENTS: readonly Agent[] = ['claude', 'codex', 'gemini', 'kimi'];
+/** The reply a client gives to the exact message `ai-kit status` when it loaded AI-KIT (1.10.0+). */
+export const ACTIVATION_PROMPT = 'ai-kit status';
+export const ACTIVATION_REPLY = 'AI-KIT active 8d0b44';
 
 export const AGENT_INFO: Record<Agent, { name: string; installs: Text; bootstrap?: string }> = {
   codex: { name: 'Codex', installs: ['AGENTS.md and .agents/skills/', 'AGENTS.md и .agents/skills/'], bootstrap: '$ai-kit-bootstrap' },
