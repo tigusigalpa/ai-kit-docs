@@ -1,4 +1,4 @@
-// Installer vocabulary of AI-KIT 1.10.0 (scripts/install.py, integrations/agents.json and integrations/installer-flags.json).
+// Installer vocabulary of AI-KIT 1.10.1 (scripts/install.py, integrations/agents.json and integrations/installer-flags.json).
 export type Text = readonly [english: string, russian: string];
 
 export const AGENTS = ['codex', 'claude', 'cursor', 'copilot', 'gemini', 'devin', 'cline', 'roo', 'aider', 'kimi', 'manus', 'windsurf'] as const;
