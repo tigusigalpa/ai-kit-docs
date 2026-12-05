@@ -14,7 +14,7 @@ concurrency:
 
 env:
   # Keep in sync with src/data/upstream.ts.
-  AIKIT_COMMIT: 4aed8daab9e99100ffdda43a5fd4144070602c7e
+  AIKIT_COMMIT: 9b3b2de85848d896b0b49c2fcba2bc522d088971
 
 jobs:
   check:

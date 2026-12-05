@@ -120,6 +120,17 @@ export const mcpReport = (runner: Runner, shell: Shell, target: string) =>
   invocation(runner, shell, 'mcp report', [targetToken(runner, target, shell)], 'readonly');
 
 /**
+ * Activation canary check. Without `run` it only reads the installed entry files; with `run` it starts the
+ * clients' headless commands in the project, which needs those clients on the host, so Docker cannot run it.
+ */
+export function activationCommand(runner: Runner, shell: Shell, target: string, client: string, run: boolean) {
+  const args = [targetToken(runner, target, shell)];
+  if (client) args.push('--client', client);
+  if (run) args.push('--run');
+  return invocation(runner, shell, 'activation', args, 'readonly');
+}
+
+/**
  * Installer option schema. Without `output` it prints JSON; with it, --output writes the file with LF line endings.
  * Docker writes into the writable /workspace mount, so its output path must stay inside the mounted folder.
  */

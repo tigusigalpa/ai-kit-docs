@@ -1,13 +1,14 @@
 import { useId, useState, type ReactNode } from 'react';
-import { FLAGS_COMMAND, guideLink, imageAtLeast, MCP_REPORT_AND_DOWNGRADE_GUARD, MODEL_EXCEPTIONS, readmeLink, TASK_WORKFLOW, UPSTREAM } from '../data/upstream';
-import { doctorFix, flagsCommand, flagsOutputProblem, invocation, mcpReport, routeModelArgs, sessionSetup, targetToken, TASK_ACTIONS, TASK_STATES, taskCommand, taskProblem, versionCommand, type Mount, type TaskAction, type TaskState } from '../domain/command';
+import { ACTIVATION_COMMAND, FLAGS_COMMAND, guideLink, imageAtLeast, MCP_REPORT_AND_DOWNGRADE_GUARD, MODEL_EXCEPTIONS, readmeLink, sourceLink, TASK_WORKFLOW, UPSTREAM } from '../data/upstream';
+import { activationCommand, doctorFix, flagsCommand, flagsOutputProblem, invocation, mcpReport, routeModelArgs, sessionSetup, targetToken, TASK_ACTIONS, TASK_STATES, taskCommand, taskProblem, versionCommand, type Mount, type TaskAction, type TaskState } from '../domain/command';
 import type { Runner } from '../domain/config';
+import { ACTIVATION_PROMPT, ACTIVATION_REPLY, AGENT_INFO, AGENTS, HEADLESS_CLIENTS } from '../data/catalog';
 import { hasControlCharacters, quote, type Shell } from '../domain/shell';
 import type { T } from '../i18n';
 import { CodeBlock, Segmented } from './CodeBlock';
 import { Icon } from './Icon';
 
-type Tool = 'doctor' | 'mcp' | 'task' | 'route' | 'context' | 'providers' | 'flags' | 'check';
+type Tool = 'doctor' | 'activation' | 'mcp' | 'task' | 'route' | 'context' | 'providers' | 'flags' | 'check';
 const ROUTE_MODES = ['', 'manual', 'fixed', 'recommended', 'adaptive'] as const;
 const PROFILES = ['', 'economy', 'balanced', 'quality'] as const;
 const WORKFLOWS = ['', 'web-design', 'ui-review', 'design-extract'] as const;
@@ -33,6 +34,8 @@ export function MoreCommands({ runner, shell, target, t }: { runner: Runner; she
   const [checkId, setCheckId] = useState('tests');
   const [taskTo, setTaskTo] = useState<TaskState>('implementing');
   const [taskApply, setTaskApply] = useState(false);
+  const [activationClient, setActivationClient] = useState('');
+  const [activationRun, setActivationRun] = useState(false);
   const lang = shell === 'powershell' ? 'PowerShell' : 'Bash';
   const project = targetToken(runner, target, shell);
 
@@ -76,6 +79,23 @@ export function MoreCommands({ runner, shell, target, t }: { runner: Runner; she
       note = t('Reports managed-file, link, provider and context drift for an installed project. Writes nothing. Since 1.5.0 it names the upgrade commands when this CLI carries a newer AI-KIT than the project, and warns when the CLI is older than the installation.',
         'Показывает расхождения управляемых файлов, ссылок, провайдеров и контекста. Ничего не пишет. С версии 1.5.0 подсказывает команды обновления, если у этого CLI более новый AI-KIT, чем в проекте, и предупреждает, если CLI старше установки.');
       break;
+    case 'activation': {
+      error = imageLacks(ACTIVATION_COMMAND, 'activation') || (runner === 'docker' && activationRun
+        ? t('--run starts your AI clients, which the image does not contain. Use a host runner for --run; the image can only report the canary.',
+          '--run запускает ваши AI-клиенты, а в образе их нет. Для --run выберите запуск с хоста; образ может только показать канарейку.')
+        : '');
+      mount = 'readonly';
+      code = activationCommand(runner, shell, target, activationClient, activationRun);
+      const manual = activationClient && !HEADLESS_CLIENTS.includes(activationClient as typeof HEADLESS_CLIENTS[number]);
+      note = <>{t(`Every client entry carries a canary (1.10.0+): send your client exactly ${ACTIVATION_PROMPT} and a client that loaded AI-KIT replies ${ACTIVATION_REPLY}. Without --run the command only reads the entry files and shows, per client, whether they carry the canary and its documented headless command.`,
+        `В каждом входном файле клиента есть канарейка (1.10.0+): отправьте клиенту ровно ${ACTIVATION_PROMPT}, и клиент, загрузивший AI-KIT, ответит ${ACTIVATION_REPLY}. Без --run команда только читает входные файлы и показывает по каждому клиенту, есть ли в них канарейка и какая headless-команда её проверяет.`)}
+        {activationRun && t(' --run starts the headless commands of Claude Code (tools disabled), Codex, Gemini CLI or Kimi in the project with your own accounts, so the provider receives the loaded instructions. Only the reply counts: confirmed means loaded at startup; confirmed-with-tools means the model could have read the file instead.',
+          ' --run запускает headless-команды Claude Code (без инструментов), Codex, Gemini CLI или Kimi в проекте под вашими аккаунтами, поэтому провайдер получит загруженные инструкции. Учитывается только ответ: confirmed — загружено при старте; confirmed-with-tools — модель могла прочитать файл сама.')}
+        {manual && t(' This client has no documented headless command: ask it in the client.', ' У этого клиента нет документированной headless-команды: спросите его в самом клиенте.')}
+        {t(' Exit codes: 0 canary present or confirmed, 1 missing or not confirmed, 2 refused or nothing could run.', ' Коды выхода: 0 — канарейка есть или подтверждена, 1 — её нет или ответ не подтвердил, 2 — отказ или запускать нечего.')}{' '}
+        <a className="text-link" href={sourceLink('template/ai-kit/ADAPTERS.md#client-evidence-and-safe-retirement')} target="_blank" rel="noopener noreferrer">{t('Activation check', 'Проверка активации')}<Icon name="external" size={12}/></a></>;
+      break;
+    }
     case 'mcp':
       error = imageLacks(MCP_REPORT_AND_DOWNGRADE_GUARD, 'mcp report');
       mount = 'readonly';
@@ -173,7 +193,7 @@ export function MoreCommands({ runner, shell, target, t }: { runner: Runner; she
   }
   const setup = sessionSetup(runner, shell, target);
   const tools: { value: Tool; label: string }[] = [
-    { value: 'doctor', label: 'doctor' }, { value: 'mcp', label: 'mcp report' }, { value: 'task', label: 'task' }, { value: 'route', label: 'route' },
+    { value: 'doctor', label: 'doctor' }, { value: 'activation', label: 'activation' }, { value: 'mcp', label: 'mcp report' }, { value: 'task', label: 'task' }, { value: 'route', label: 'route' },
     { value: 'context', label: 'context select' }, { value: 'providers', label: 'providers' }, { value: 'flags', label: 'flags' },
     { value: 'check', label: 'check' },
   ];
@@ -181,7 +201,7 @@ export function MoreCommands({ runner, shell, target, t }: { runner: Runner; she
     <div className="section-head">
       <span className="eyebrow">{t('AFTER INSTALLATION', 'ПОСЛЕ УСТАНОВКИ')}</span>
       <h2 id="commands-title">{t('Keep the project healthy.', 'Поддерживайте проект в форме.')}</h2>
-      <p>{t('Health checks, MCP review, tasks with source-bound checks, model routing, scoped context and the flag schema use the same runner and project folder you picked above.', 'Проверки, обзор MCP, задачи с проверками, привязанными к коду, маршрутизация моделей, выбор контекста и схема флагов используют тот же способ запуска и папку проекта, что выбраны выше.')}</p>
+      <p>{t('Health checks, client activation, MCP review, tasks with source-bound checks, model routing, scoped context and the flag schema use the same runner and project folder you picked above.', 'Проверки, активация клиентов, обзор MCP, задачи с проверками, привязанными к коду, маршрутизация моделей, выбор контекста и схема флагов используют тот же способ запуска и папку проекта, что выбраны выше.')}</p>
     </div>
     <div className="commands-card">
       <Segmented name="tool" label={t('Command', 'Команда')} value={tool} onChange={setTool} options={tools}/>
@@ -189,6 +209,15 @@ export function MoreCommands({ runner, shell, target, t }: { runner: Runner; she
         {tool === 'doctor' && <label className="toggle-row inline"><input type="checkbox" checked={fix} onChange={event => setFix(event.target.checked)}/>
           <span><strong>{t('Restore missing files', 'Восстановить отсутствующие файлы')} <code>--fix</code></strong>
             <small>{t('Preview the repair plan first, then write the reviewed plan.', 'Сначала preview плана восстановления, затем запись проверенного плана.')}</small></span></label>}
+        {tool === 'activation' && <>
+          <div className="field"><label htmlFor={`${ids}-client`}>--client</label>
+            <select id={`${ids}-client`} className="text-input" value={activationClient} onChange={event => setActivationClient(event.target.value)}>
+              <option value="">{t('installed clients', 'установленные клиенты')}</option>
+              {AGENTS.map(agent => <option key={agent} value={agent}>{AGENT_INFO[agent].name} ({agent})</option>)}</select></div>
+          <label className="toggle-row inline"><input type="checkbox" checked={activationRun} onChange={event => setActivationRun(event.target.checked)}/>
+            <span><strong>{t('Ask the clients', 'Спросить клиентов')} <code>--run</code></strong>
+              <small>{t('Uses your client accounts; otherwise files only.', 'Использует ваши аккаунты клиентов; иначе только файлы.')}</small></span></label>
+        </>}
         {tool === 'flags' && <>
           <label className="toggle-row inline"><input type="checkbox" checked={toFile} onChange={event => setToFile(event.target.checked)}/>
             <span><strong>{t('Write to a file', 'Записать в файл')} <code>--output</code></strong>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { doctorFix, flagsCommand, flagsOutputProblem, installCommand, installOptions, invocation, mcpReport, routeModelArgs, sessionSetup, taskCommand, taskProblem, upgradeCommand, type TaskRequest } from '../src/domain/command';
+import { activationCommand, doctorFix, flagsCommand, flagsOutputProblem, installCommand, installOptions, invocation, mcpReport, routeModelArgs, sessionSetup, taskCommand, taskProblem, upgradeCommand, type TaskRequest } from '../src/domain/command';
 import { UPSTREAM } from '../src/data/upstream';
 import { freshDefaults, updateDefaults, type Config } from '../src/domain/config';
 import { quote } from '../src/domain/shell';
@@ -96,6 +96,15 @@ describe('install commands', () => {
     expect(mcpReport('source', 'posix', '/srv/app')).toBe('python3 aikit_cli.py mcp report /srv/app');
     expect(mcpReport('docker', 'powershell', '.')).toBe(
       'docker run @runtime --mount "type=bind,source=$appPath,target=/workspace,readonly" $image mcp report /workspace');
+  });
+
+  it('checks client activation read-only unless --run is chosen', () => {
+    expect(activationCommand('aikit', 'posix', '.', '', false)).toBe('aikit activation .');
+    expect(activationCommand('aikit', 'posix', '.', 'codex', true)).toBe('aikit activation . --client codex --run');
+    expect(activationCommand('venv', 'powershell', 'C:\\My App', 'claude', false)).toBe(`& "$cliEnv\\Scripts\\aikit.exe" activation 'C:\\My App' --client claude`);
+    expect(activationCommand('source', 'posix', '/srv/app', '', true)).toBe('python3 aikit_cli.py activation /srv/app --run');
+    expect(activationCommand('docker', 'posix', '.', '', false)).toBe(
+      'docker run "${runtime[@]}" --mount "type=bind,source=$app_path,target=/workspace,readonly" "$image" activation /workspace');
   });
 
   it('prints the flag schema or writes it with --output', () => {

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Updated the CLI contract to AI-KIT 1.10.0 (tag `v1.10.0`, commit `9b3b2de`) and the published Docker image `tigusigalpa/ai-kit:1.10.0`. The release adds no installer options, so the configurator itself is unchanged.
+- More commands: an `aikit activation` builder (`--client`, `--run`) explaining the `ai-kit status` canary, the read-only default and what `--run` sends with the user's own client accounts. Docker blocks `--run` because the image has no AI clients.
+- Release note, upgrade feature card (line-ending-only changes count as unchanged) and two FAQ entries (checking activation with the canary, continuing a session with `ai-kit-handoff`), in English and Russian.
+- `src/data/footprint.json` regenerated from 1.10.0 previews (the `ai-kit-handoff` skill in `.agents/skills/` and `.claude/skills/`). Upstream tests check the headless client list against `integrations/agents.json`, the canary line in an installed AGENTS.md and run the generated `activation` command.
 - Updated the CLI contract to AI-KIT 1.9.0 (tag `v1.9.0`, which includes 1.7.0 and 1.8.0) and the published Docker image `tigusigalpa/ai-kit:1.9.0`. The new options are gated through `OPTION_SINCE` for an older image.
 - Configurator: a "Model advice and instruction depth" group with `--model-switching-enabled`, `--instruction-profile` and protected models (Astra, Fable, K3.1 or exact names/IDs). A new installation sets the list with `--model-switching-exceptions`; an update appends with `--protect-model` or replaces the list (`none` clears it). Validation follows the installer (160 characters, 32 entries, no `none` entry), with notes on switching off, helper inheritance and replacement. Added the `--with-task-workflow` module. The `settings.json` preview follows the 1.9.0 template key order. Share links carry `models`, `profile`, `protect` and `exceptions`.
 - More commands: an `aikit task` builder (create, revise, status, transition, check, accept; previews by default, Docker reads the JSON from `/workspace` and mounts writable only to apply) and `route --current-model/--preserve-model`.
